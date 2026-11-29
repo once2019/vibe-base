@@ -1503,6 +1503,14 @@ def brief_text(cfg: dict, task: dict) -> str:
     proto_head = ("`--subject` 必须是 `[FOREMAN:<TYPE>] task={tid} dispatch=<dispatch-id>`"
                   if orca else
                   "消息正文首行必须是 `[FOREMAN:<TYPE>] task={tid} dispatch=<dispatch-id>`")
+    related = task.get("related_decisions") or []
+    if related:
+        dec_block = ("\n## 相关决策（动手前先读）\n\n"
+                     + "\n".join(f"- {d}" for d in related) + "\n")
+    else:
+        dec_block = ("\n## 相关决策（动手前先读）\n\n"
+                     "主管未预填：动手前按本单范围涉及的模块 grep `docs/decisions/README.md`，"
+                     "命中的展开读，无命中继续。\n")
     return f"""# 派工单 {task['id']}：{task['title']}
 
 - 派工时间：{now_iso()}
@@ -1518,7 +1526,7 @@ def brief_text(cfg: dict, task: dict) -> str:
 
 {scope}
 {deps}
-{items_block}{f"## 补充说明\\n\\n{task['notes']}\\n" if task.get("notes") else ""}{retry}{carried}## 完成定义（验收命令，完成后必须在 worktree 内真实跑过）
+{items_block}{f"## 补充说明\\n\\n{task['notes']}\\n" if task.get("notes") else ""}{retry}{carried}{dec_block}## 完成定义（验收命令，完成后必须在 worktree 内真实跑过）
 
 下面是主要证据，不是完成的全部定义：目标达成 + 已知偏差留痕就算完成。带遗留项交付是正常完成，
 照实列；遮挡遗留或把偏差说成通过才算没完成。
@@ -1564,7 +1572,7 @@ git diff {base}...HEAD           # 通读每一行：无调试残留、无注释
 或在 DONE 里写一句为什么这次不拆（例如「只改了一行常量，没碰分支」）。dryer 的候选同理：合并，或说明为什么
 两段相似代码是不同概念。只贴数字不作处理，视为自审未完成。
 
-**DONE 正文必须带：** 机械四项结论 + 五轴结论 + 反证结果（取反了什么、哪条测试转红）；带偏差继续的每一处（门名 + 三问怎么判的）；改动超 300 行时附质量工具输出。
+**DONE 正文必须带：** 机械四项结论 + 五轴结论 + 反证结果（取反了什么、哪条测试转红）；带偏差继续的每一处（门名 + 三问怎么判的）；修复或补缺类任务再附一行：症状由哪个机制产出、该机制在现行设计下是否仍该存在；改动超 300 行时附质量工具输出。
 遗留项写成可直接派单的形态：改哪、验收命令是什么，各一行。每条结论标严重度——`必须改`（不改不合并）/ `建议`（可另开任务）。主管会独立复跑同样的检查与反证，不采信自报。
 
 ## 协议
@@ -1944,6 +1952,7 @@ def cmd_task_new(args: argparse.Namespace) -> int:
         "acceptance": items_acceptance,
         "items": items,
         "notes": args.notes,
+        "related_decisions": list(args.decisions or []),
         "goal": args.goal or args.title,
         "depends_on": parse_depends_on(args.depends_on),
         "docs": {"progress": None, "decisions": []},
@@ -3256,6 +3265,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp2.add_argument("--notes", help="补充说明")
     sp2.add_argument("--depends-on", action="append",
                      help="前置任务 id（可逗号分隔或重复给）：未 completed 时 dispatch 拒绝")
+    sp2.add_argument("--decisions", action="append",
+                     help="相关决策行：按范围模块 grep docs/decisions/README.md 的命中行，可多次传；缺省=派工单渲染自行 grep 的占位")
     add_json(sp2)
     sp2.set_defaults(func=cmd_task_new)
 

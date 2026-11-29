@@ -300,6 +300,22 @@ class TestInitAndTask(TempGitRepoMixin):
                                            "--title", "实现 Y", "--accept", "true"]), 0)
         self.assertIn("范围自检", out.getvalue())
 
+    def test_task_new_brief_carries_related_decisions(self) -> None:
+        """决策检索是派工单的输入不是 worker 的自觉：预填与未预填都要可见。"""
+        self.full_task()
+        brief = (self.repo.task_dir("T-001") / "brief.md").read_text(encoding="utf-8")
+        self.assertIn("## 相关决策", brief)
+        self.assertIn("主管未预填", brief)
+        line = "2026-11-29｜技能库｜改造遗物与补缺预检｜已生效"
+        self.assertEqual(foreman.main(["task", "new", "--repo", str(self.root),
+                                       "--title", "实现 Z", "--scope", "src/",
+                                       "--accept", "true", "--decisions", line]), 0)
+        task = self.repo.load_task("T-002")
+        self.assertEqual(task["related_decisions"], [line])
+        brief2 = (self.repo.task_dir("T-002") / "brief.md").read_text(encoding="utf-8")
+        self.assertIn(line, brief2)
+        self.assertNotIn("主管未预填", brief2)
+
     def test_uninitialized_repo_gives_readable_error(self) -> None:
         """未 init 时不能抛 traceback：控制面命令必须给可执行提示（新项目首触点）。"""
         self.repo.config_path.unlink()
