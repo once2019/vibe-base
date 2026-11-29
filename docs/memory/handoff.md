@@ -4,7 +4,7 @@
 > 新会话第一件事=读 `docs/memory/context.md` + 本文件，再查 `docs/decisions/README.md` 索引最近 3 条。
 > 规则与预算见 AGENTS.md §5（交接知识/运行态分区｜≤60 行且总 ≤4000 字符｜失效运行态条目更新时清除）。
 
-- 撰写时间：2026-11-18
+- 撰写时间：2026-11-29
 - 交接原因：worker 收 ANSWER 后挂起已修在 worker_prompt；§3 增用户意图复述条
 
 ## 运行态（失效即删；每条必须带失效条件）
@@ -15,6 +15,7 @@
 
 ## 当前状态（历史见 docs/progress/ 与 docs/decisions/）
 
+- 决策 32（改造遗物与补缺预检）已落地：coding-discipline 两节 + orchestration 派工单「相关决策」节 + `task new --decisions`（brief 渲染与 DONE 清单同步），回归 233 绿
 - 技能包 `skills/vibe-base` 1.2.0：骨架 17 文件（AGENTS.md + 15 docs + `scripts/foreman.py`），回归 219 项
 - 奥卡姆剃刀：§3 一行（141 字符），判据「答不出具体损失就不加」
 - 第一性原理：§3 一行（116 字符），判据「说不出由哪几条约束推出就是照搬」；决策 22 条
