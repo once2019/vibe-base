@@ -3,11 +3,11 @@
 > 规则与预算见 AGENTS.md §5（快照重写｜双预算 ≤40 行且总 ≤3000 字符｜并行会话先读最新再精确片段替换）。
 > 只记录当前状态，不堆历史——历史归属 docs/decisions/（索引 README.md）与 docs/progress/。
 
-- 最后更新：2026-11-29（会话标识：改造遗物与补缺预检）
+- 最后更新：2026-11-29（会话标识：设计依据先观测与提示词行为准入）
 
 ## 当前状态
 
-- 回归 233 项全绿；决策 32 条（改造遗物与补缺预检：改造同轮退役/补缺先验合法性/派工单 --decisions 预填）
+- 回归 233 项全绿；决策 33 条（最新：现有代码行为也须最小观测，方案依据附证据；防御性分支须真实路径；提示词按行为变更验收）
 - 预算：`AGENTS.md` ≤100 行 / ≤10000 字符；`context.md` ≤40 行 / ≤3000；`handoff.md` ≤60 行 / ≤4000
 - 状态机四条边都有入口；DONE/ASK 证据先落盘再迁状态，被拒收不丢原文
 - `reject` 收 review/merge_ready/failed，`--body` 作别名；换树重派点名旧分支
@@ -27,7 +27,7 @@
 
 1. storyboard-maker 是否 push 待人类决定（ahead 若干提交，含他人会话内容）
 2. storyboard 待办：`sceneView` 别名归一（`rearview`→`reverse`），主管不写业务代码
-3. 决策已 29 条，可跑一次复盘（governance-review.md）
+3. 决策已 33 条，可跑一次复盘（governance-review.md）；storyboard/lib 同步决策 33 待摘樱桃
 
 ## 阻塞问题
 
@@ -35,6 +35,6 @@
 
 ## 关键决策索引（只列文件名，摘要见 decisions/README.md）
 
-- docs/decisions/2026-11-18-restate-user-intent-before-acting.md
-- docs/decisions/2026-11-16-dispatch-and-state-machine-gaps.md
-- docs/decisions/2026-11-15-first-principles-in-section-3.md
+- docs/decisions/2026-11-29-设计依据先观测与提示词行为准入.md
+- docs/decisions/2026-11-29-改造遗物与补缺预检.md
+- docs/decisions/2026-11-19-review-effort-scales-with-logic.md

@@ -1,7 +1,7 @@
 # 第一性原理进 §3：设计结论要能说出由哪几条约束推出
 
 - 日期：2026-11-15
-- 状态：已生效
+- 状态：部分条款已被 2026-11-29-设计依据先观测与提示词行为准入.md 取代
 - 相关模块：`AGENTS.md` §3、`docs/governance/coding-discipline.md`、`skills/vibe-base/README.md` §3
 
 ## 决策内容

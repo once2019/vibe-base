@@ -1,7 +1,7 @@
 # 奥卡姆剃刀作为 §3 的命名原则
 
 - 日期：2026-11-15
-- 状态：已生效
+- 状态：部分条款已被 2026-11-29-设计依据先观测与提示词行为准入.md 取代
 - 相关模块：`AGENTS.md` §3、`skills/vibe-base/README.md` §3、`docs/governance/decision-writing.md`、`docs/governance/memory-writing.md`
 
 ## 决策内容
