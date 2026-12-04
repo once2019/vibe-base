@@ -316,6 +316,26 @@ class TestInitAndTask(TempGitRepoMixin):
         self.assertIn(line, brief2)
         self.assertNotIn("主管未预填", brief2)
 
+    def test_task_new_brief_carries_relations_only_when_given(self) -> None:
+        """关系说明是条件节：命中触发条件才写，普通单文件改动不增加任何字段。"""
+        self.full_task()
+        brief = (self.repo.task_dir("T-001") / "brief.md").read_text(encoding="utf-8")
+        self.assertNotIn("## 关系说明", brief)
+        text = "上游：script.schema.json（权威）；下游：建卡与解析；不变量：字段名不变"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(foreman.main(["task", "new", "--repo", str(self.root),
+                                           "--title", "实现 W", "--scope", "src/",
+                                           "--accept", "true", "--relations", text]), 0)
+        self.assertIn("关系自检", out.getvalue())
+        task = self.repo.load_task("T-002")
+        self.assertEqual(task["relations"], text)
+        brief2 = (self.repo.task_dir("T-002") / "brief.md").read_text(encoding="utf-8")
+        self.assertIn("## 关系说明", brief2)
+        self.assertIn(text, brief2)
+        for label in ("上游", "下游", "不变量", "时序与归属", "链路验收"):
+            self.assertIn(label, brief2)
+
     def test_uninitialized_repo_gives_readable_error(self) -> None:
         """未 init 时不能抛 traceback：控制面命令必须给可执行提示（新项目首触点）。"""
         self.repo.config_path.unlink()

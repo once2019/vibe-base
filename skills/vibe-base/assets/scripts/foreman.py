@@ -1511,6 +1511,13 @@ def brief_text(cfg: dict, task: dict) -> str:
         dec_block = ("\n## 相关决策（动手前先读）\n\n"
                      "主管未预填：动手前按本单范围涉及的模块 grep `docs/decisions/README.md`，"
                      "命中的展开读，无命中继续。\n")
+    relations = task.get("relations") or ""
+    rel_block = ""
+    if relations:
+        rel_block = ("\n## 关系说明（跨边界改动）\n\n"
+                     "五项：上游（权威源）/ 下游（消费者）/ 不变量（两端共同保持什么）/ "
+                     "时序与归属（谁先写、谁独占、何时可见）/ 链路验收（用什么输入验证到最终消费者）。\n\n"
+                     f"{relations}\n")
     return f"""# 派工单 {task['id']}：{task['title']}
 
 - 派工时间：{now_iso()}
@@ -1526,7 +1533,7 @@ def brief_text(cfg: dict, task: dict) -> str:
 
 {scope}
 {deps}
-{items_block}{f"## 补充说明\\n\\n{task['notes']}\\n" if task.get("notes") else ""}{retry}{carried}{dec_block}## 完成定义（验收命令，完成后必须在 worktree 内真实跑过）
+{items_block}{f"## 补充说明\\n\\n{task['notes']}\\n" if task.get("notes") else ""}{retry}{carried}{rel_block}{dec_block}## 完成定义（验收命令，完成后必须在 worktree 内真实跑过）
 
 下面是主要证据，不是完成的全部定义：目标达成 + 已知偏差留痕就算完成。带遗留项交付是正常完成，
 照实列；遮挡遗留或把偏差说成通过才算没完成。
@@ -1936,6 +1943,8 @@ def cmd_task_new(args: argparse.Namespace) -> int:
         notes_out.append(f"{len(items)} 个子项逐项验收")
     notes_out.append("范围自检：goal 里提到的每个落点都在 --scope 里吗？漏了 worker 只能撞 scope 门发 ASK，"
                      "比事先扩范围贵一轮（2026-11-16 实测两单）")
+    notes_out.append("关系自检：跨模块/共享资源/权威源或契约/提示词技能/跨副本，任一命中就用 --relations 写五项"
+                     "（上游、下游、不变量、时序与归属、链路验收）；都不命中就不写")
     for acc in [*(a for a in (args.accept or [])), *([items_acceptance] if items_acceptance else [])]:
         hint = shell_hint(acc)
         if hint:
@@ -1952,6 +1961,7 @@ def cmd_task_new(args: argparse.Namespace) -> int:
         "acceptance": items_acceptance,
         "items": items,
         "notes": args.notes,
+        "relations": args.relations,
         "related_decisions": list(args.decisions or []),
         "goal": args.goal or args.title,
         "depends_on": parse_depends_on(args.depends_on),
@@ -3267,6 +3277,8 @@ def build_parser() -> argparse.ArgumentParser:
                      help="前置任务 id（可逗号分隔或重复给）：未 completed 时 dispatch 拒绝")
     sp2.add_argument("--decisions", action="append",
                      help="相关决策行：按范围模块 grep docs/decisions/README.md 的命中行，可多次传；缺省=派工单渲染自行 grep 的占位")
+    sp2.add_argument("--relations",
+                     help="关系说明五项（上游/下游/不变量/时序与归属/链路验收）；仅跨模块、共享资源、权威源或契约、提示词技能、跨副本时传，缺省=派工单不渲染该节")
     add_json(sp2)
     sp2.set_defaults(func=cmd_task_new)
 
