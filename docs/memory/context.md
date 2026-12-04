@@ -7,6 +7,7 @@
 ## 当前状态
 
 - 回归 234 项全绿；决策 34 条（最新：跨边界改动写关系说明五项，挂设计文档与派工单 `--relations`）
+- 第二轮复盘 2026-12-04：修 Ask-first 双清单、README 重复清单、§3 指针行枚举；证据链 `docs/design/2026-12-04-治理复盘-第二轮.md`
 - 预算：`AGENTS.md` ≤100 行 / ≤10000 字符；`context.md` ≤40 行 / ≤3000；`handoff.md` ≤60 行 / ≤4000
 - 状态机四条边都有入口；DONE/ASK 证据先落盘再迁状态，被拒收不丢原文
 - `reject` 收 review/merge_ready/failed，`--body` 作别名；换树重派点名旧分支
@@ -24,10 +25,9 @@
 
 ## 下一步计划
 
-1. magpie 库（`~/.config/magpie/library/skills/vibe-base`）未同步决策 33/34：三方收敛前一律摘樱桃
+1. 并发细则未定（选盘 staging 与 git index 单写者）：复盘 #6 已登记，另一根因，未纳入决策 34
 2. storyboard 11 处正向正文断言待派工清理（`test_script_people_name_rules` 等四文件），已登记在同步决策追记
-3. 并发细则未定（选盘 staging 与 git index 单写者）：另一根因，未纳入决策 34
-4. 决策已 34 条，可跑一次复盘（`governance-review.md`）；storyboard 待办 `sceneView` 别名归一
+3. 决策已 34 条，下一轮复盘看“同条追记超 3 次”信号；storyboard 待办 `sceneView` 别名归一
 
 ## 阻塞问题
 

@@ -9,8 +9,7 @@
 
 ## 运行态（失效即删；每条必须带失效条件）
 
-- `/tmp/e2e-skill` 已注册进 Orca（无 remove 子命令，长期留在 `orca repo list`）（失效条件：Orca 支持移除后）
-- `/tmp/ub-mode` 是评估时 clone 的参考副本，未入库（失效条件：不再需要对照时删）
+- 无
 
 ## 当前状态（历史见 docs/progress/ 与 docs/decisions/）
 

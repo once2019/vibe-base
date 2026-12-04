@@ -156,7 +156,7 @@ python3 scripts/foreman.py task new --repo . --title "EP1 三处修" \
 |---|---|---|
 | 自决 | worker | 实现细节、命名、范围内小取舍 |
 | 主管拍板 | 主管 | 接口形态、文件归属、测试策略、换路、重派、拆任务、扩 scope |
-| Ask-first | 人类 | AGENTS.md §4 清单全部：跨模块/架构、public API/schema/数据迁移/删数据、引入依赖、改 CI/部署、测试不绿仍合并 |
+| Ask-first | 人类 | 清单以 AGENTS.md §4 为权威，本表不另列；编排内额外升级项：跨模块/架构、public API/schema/数据迁移、测试不绿仍合并（这三项在单会话里属「主管拍板」） |
 
 - worker 拿不准就发 `ASK`（问题 + 选项 + 推荐项），不猜；卡住发 `ESCALATE`。
 - Ask-first 事项立阻塞门（`ask`）：任务转 `waiting_human`，主管把问题与选项原样转述给人类。

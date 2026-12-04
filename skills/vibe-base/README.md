@@ -36,7 +36,7 @@ cp -r skills/vibe-base ~/.codex/skills/
 - 双预算：`AGENTS.md` ≤100 行且总 ≤10000 字符，`context.md` ≤40 行且总 ≤3000 字符，`handoff.md` ≤60 行且总 ≤4000 字符；超了 `doctor` 的 `governance-budget` 报 FAIL。
 - 决策记录四节：决定什么、选择理由（解决什么问题 / 收益 / 约束 / 删掉后多久能重建）、被否决的方案、影响范围与后续约束。建条即登记索引，`doctor` 的 `decisions-index` 双向核对。
 - Ask-first 清单只在 `AGENTS.md` §4 维护：引入依赖、装系统级依赖、改 CI 或部署、删数据、force push。其他文档只引用不复制。
-- 编码纪律：`AGENTS.md` §3 是红线，操作条文在 `docs/governance/coding-discipline.md`（三段顺序、单会话最低审查口径：验收先行 / 反证一次 / 独立上下文读 diff、从约束推导、不硬接旧设计、两次失败后攻击前提、非法状态写不出来、幂等、共享状态单写者、测行为不测实现、先造工具、守卫的生命周期）。
+- 编码纪律：`AGENTS.md` §3 是红线，操作条文在 `docs/governance/coding-discipline.md`（清单看该文件节标题，不在本文件重复列条目）。
 
 ## 四、执行编排要点
 
