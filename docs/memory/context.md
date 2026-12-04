@@ -1,13 +1,12 @@
 # 项目上下文快照（context.md）
 
-> 规则与预算见 AGENTS.md §5（快照重写｜双预算 ≤40 行且总 ≤3000 字符｜并行会话先读最新再精确片段替换）。
-> 只记录当前状态，不堆历史——历史归属 docs/decisions/（索引 README.md）与 docs/progress/。
+> 规则与预算见 AGENTS.md §5（快照重写｜双预算 ≤40 行且总 ≤3000 字符｜并行会话先读最新再精确片段替换）。只记当前状态，历史见 docs/decisions/（索引 README.md）与 docs/progress/。
 
-- 最后更新：2026-11-29（会话标识：设计依据先观测与提示词行为准入）
+- 最后更新：2026-12-04（会话标识：关系说明五项与挂载点）
 
 ## 当前状态
 
-- 回归 233 项全绿；决策 33 条（最新：现有代码行为也须最小观测，方案依据附证据；防御性分支须真实路径；提示词按行为变更验收）
+- 回归 234 项全绿；决策 34 条（最新：跨边界改动写关系说明五项，挂设计文档与派工单 `--relations`）
 - 预算：`AGENTS.md` ≤100 行 / ≤10000 字符；`context.md` ≤40 行 / ≤3000；`handoff.md` ≤60 行 / ≤4000
 - 状态机四条边都有入口；DONE/ASK 证据先落盘再迁状态，被拒收不丢原文
 - `reject` 收 review/merge_ready/failed，`--body` 作别名；换树重派点名旧分支
@@ -25,9 +24,10 @@
 
 ## 下一步计划
 
-1. storyboard-maker 是否 push 待人类决定（ahead 若干提交，含他人会话内容）
-2. storyboard 待办：`sceneView` 别名归一（`rearview`→`reverse`），主管不写业务代码
-3. 决策已 33 条，可跑一次复盘（governance-review.md）；storyboard/lib 同步决策 33 待摘樱桃
+1. magpie 库（`~/.config/magpie/library/skills/vibe-base`）未同步决策 33/34：三方收敛前一律摘樱桃
+2. storyboard 11 处正向正文断言待派工清理（`test_script_people_name_rules` 等四文件），已登记在同步决策追记
+3. 并发细则未定（选盘 staging 与 git index 单写者）：另一根因，未纳入决策 34
+4. 决策已 34 条，可跑一次复盘（`governance-review.md`）；storyboard 待办 `sceneView` 别名归一
 
 ## 阻塞问题
 
@@ -35,6 +35,6 @@
 
 ## 关键决策索引（只列文件名，摘要见 decisions/README.md）
 
-- docs/decisions/2026-11-29-设计依据先观测与提示词行为准入.md
+- docs/decisions/2026-12-04-关系说明五项与挂载点.md
 - docs/decisions/2026-11-29-改造遗物与补缺预检.md
 - docs/decisions/2026-11-19-review-effort-scales-with-logic.md

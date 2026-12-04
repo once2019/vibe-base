@@ -4,16 +4,18 @@
 > 新会话第一件事=读 `docs/memory/context.md` + 本文件，再查 `docs/decisions/README.md` 索引最近 3 条。
 > 规则与预算见 AGENTS.md §5（交接知识/运行态分区｜≤60 行且总 ≤4000 字符｜失效运行态条目更新时清除）。
 
-- 撰写时间：2026-11-29
-- 交接原因：设计依据先观测与提示词行为准入（决策 33）落地，规范与施工细则已修订
+- 撰写时间：2026-12-04
+- 交接原因：关系说明五项与挂载点（决策 34）落地，并推送至 storyboard-maker（`d59d01bf`）
 
 ## 运行态（失效即删；每条必须带失效条件）
 
 - `/tmp/e2e-skill` 已注册进 Orca（无 remove 子命令，长期留在 `orca repo list`）（失效条件：Orca 支持移除后）
-- storyboard-maker 未 push（ahead 若干提交，含他人会话内容）（失效条件：人类决定推送后）
 - `/tmp/ub-mode` 是评估时 clone 的参考副本，未入库（失效条件：不再需要对照时删）
 
 ## 当前状态（历史见 docs/progress/ 与 docs/decisions/）
+
+- 决策 34（关系说明五项）已落地：跨边界改动写上游/下游/不变量/时序与归属/链路验收，触发条件五条任一命中；挂设计文档与派工单 `task new --relations`，未命中不渲染。已有关系条款改为指向本条；决策 33 数据流条款加追记。回归 234 绿
+- storyboard-maker 已推送（`d59d01bf`，远端原为空库，建 `master` 并设 upstream）；决策 34 摘樱桃同步 `c4f8cf79`，新增 `tests/test_foreman_relations_section.py`；magpie 库未同步
 
 - 决策 33（设计依据先观测与提示词行为准入）已落地：现有代码行为纳入最小观测，方案依据附证据，防御性分支须真实路径，提示词按行为验收；派发前读 brief、记忆写后核 diff；回归 233 绿。storyboard/lib 尚未同步，同步时摘樱桃不整覆盖。竣工单 `docs/progress/2026-11-29-设计依据先观测与提示词行为准入.md`
 - 技能包 `skills/vibe-base` 1.2.0：骨架 17 文件（AGENTS.md + 15 docs + `scripts/foreman.py`），回归 233 项
@@ -29,6 +31,8 @@
 - 未完成清单：见 `docs/progress/2026-11-19-会话收口-worker挂起与规则减法.md` 的遗留问题节（doctor 质量工具检查会撒谎、技能仓无 ruff 门禁、两条剃刀减法未动）
 
 ## 关键决策引用
+
+- [关系说明五项与挂载点](../decisions/2026-12-04-关系说明五项与挂载点.md)｜跨边界改动、设计文档或派工单模板改动前必读
 
 - [设计依据先观测与提示词行为准入](../decisions/2026-11-29-设计依据先观测与提示词行为准入.md)｜改 §3 第一性原理、提示词或记忆写入前必读
 - [吸收 ub-mode 编码纪律](../decisions/2026-11-15-adopt-ub-mode-coding-discipline.md)｜改 §3 或 coding-discipline 前必读
