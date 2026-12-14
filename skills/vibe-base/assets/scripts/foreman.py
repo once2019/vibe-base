@@ -27,10 +27,34 @@ EXIT_OK = 0
 EXIT_ERROR = 1
 AGENTS_BUDGET_LINES = 100  # AGENTS.md §5 双预算（模板契约值，改它是一次治理动作）
 AGENTS_BUDGET_TOTAL = 10000  # 总字符数：一次算总数，比单行上限更可判定也更少摩擦
+# 记忆档预算（AGENTS.md §5 同一处契约）：存记忆前就该看得见剩余额度
+MEMORY_BUDGETS = {"context.md": (40, 3000), "handoff.md": (60, 4000)}
 HCOM_LIST_TIMEOUT = 60  # hcom list 的等待上限：doctor 与 init 共用，别各写一个
 
 HEADER_RE = re.compile(r"^\[FOREMAN:([A-Z_]+)\]\s+task=(\S+)\s+dispatch=(\S+)", re.MULTILINE)
 
+
+def memory_sections(text: str) -> list[tuple[str, int, int]]:
+    """按 `## ` 分节统计行数与字符数；首个标题前的内容归入 `(开头)`。
+
+    只报总数的预算检查把「删哪一段」留给写的人猜，于是反复回退；分节后才有个确定的落点。
+    """
+    sections: list[tuple[str, int, int]] = []
+    name: str = "(开头)"
+    lines: list[str] = []
+
+    def flush() -> None:
+        if lines:
+            sections.append((name, len(lines), sum(len(ln) + 1 for ln in lines)))
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            flush()
+            name, lines = line[3:].strip(), [line]
+        else:
+            lines.append(line)
+    flush()
+    return sections
 # 任务状态机（见 docs/specs/vibe-foreman-skill.md）。任意状态 → blocked 由 set_status 单独放行。
 # 构建/测试产物：写进 .git/info/exclude（本地生效，不入库），避免 merge 复跑验收后
 # 主仓库出现未跟踪噪音挡住下一次合并。
@@ -1795,6 +1819,30 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                             - {"README.md", "_template.md"})
             due = "，考虑跑一次复盘（governance-review.md）" if decisions >= 20 else ""
             check("governance-budget", True, f"{detail}；决策 {decisions} 条{due}", "")
+    # 记忆档预算：写之前就要看得见剩余额度，超了要指出该删哪一节
+    mem_dir = repo.root / str((cfg.get("docs") or {}).get("memory") or "docs/memory")
+    mem_reports: list[str] = []
+    mem_ok = True
+    mem_fix = ""
+    for fname, (budget_lines, budget_chars) in MEMORY_BUDGETS.items():
+        path = mem_dir / fname
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        used_lines, used_chars = len(text.splitlines()), len(text)
+        if used_lines > budget_lines or used_chars > budget_chars:
+            mem_ok = False
+            sections = memory_sections(text)
+            name, sec_lines, sec_chars = max(sections, key=lambda s: s[2]) if sections else ("(空)", 0, 0)
+            mem_reports.append(
+                f"{fname} 超 {max(used_lines - budget_lines, 0)} 行 / "
+                f"{max(used_chars - budget_chars, 0)} 字符，最大节「{name}」{sec_lines} 行 / {sec_chars} 字符")
+            mem_fix = (f"先删「{name}」节里能按序淘汰的：已完成 → 已失效运行态 →"
+                       "已有权威出处的摘要（留指针）→ 最后才压缩措辞；溢出内容迁移到 docs/progress/，不靠压缩腾空间")
+        else:
+            mem_reports.append(f"{fname} 剩余 {budget_lines - used_lines} 行 / {budget_chars - used_chars} 字符")
+    if mem_reports:
+        check("memory-budget", mem_ok, "；".join(mem_reports), mem_fix)
     # 可选质量门槛：缺失只 warn（工具属系统级依赖，不装也能按人工判据走）
     tools = quality_tools_status()
     missing = [t["name"] for t in tools if not t["found"]]

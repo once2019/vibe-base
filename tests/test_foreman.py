@@ -1811,6 +1811,57 @@ class TestDoctor(unittest.TestCase):
                      if c["name"] == "governance-budget"][0]
             self.assertFalse(entry["ok"], "总量超预算必须 FAIL")
 
+    def test_memory_budget_reports_sections_when_over(self) -> None:
+        """记忆档超预算要报到「哪一节」，不是只报总数。
+
+        只报总数时，写的人得自己猜删哪一段，于是「写 → 算 → 超 → 删 → 再算」反复。
+        按 `## ` 分节列出占用，超预算时掉点名最大的一节。
+        """
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            run_git(root, "init", "-q")
+            foreman.write_json(root / ".vibe" / "config.json",
+                               {"foreman_name": "foreman", "tag": "foreman", "default_agent": "codex",
+                                "base": "main", "max_attempts": 3, "require_human_review": False,
+                                "hcom_bin": "definitely-not-on-path-xyz"})
+            mem = root / "docs" / "memory"
+            mem.mkdir(parents=True)
+            (mem / "context.md").write_text(
+                "# ctx\n\n## 本轮口径\n" + "口径一行\n" * 30 + "\n## 现役机制\n" + "机制一行\n" * 20,
+                encoding="utf-8")
+            with patch.object(foreman, "quality_tools_status", return_value=[]):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    foreman.main(["doctor", "--repo", str(root), "--json"])
+            entry = [c for c in json.loads(out.getvalue())["checks"]
+                     if c["name"] == "memory-budget"][0]
+            self.assertFalse(entry["ok"], "context.md 超 40 行必须 FAIL")
+            self.assertIn("本轮口径", entry["detail"], "要点名超支最大的节")
+            self.assertIn("本轮口径", entry["fix"], "淘汰提示要指到节")
+            self.assertIn("已完成", entry["fix"], "淘汰顺序要写出来（已完成 → 已失效 → 已有出处 → 才压缩措辞）")
+
+    def test_memory_budget_reports_headroom_when_under(self) -> None:
+        """预算内的价值是「写之前就知道还剩多少行/字符」，别等写完再回退。"""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            run_git(root, "init", "-q")
+            foreman.write_json(root / ".vibe" / "config.json",
+                               {"foreman_name": "foreman", "tag": "foreman", "default_agent": "codex",
+                                "base": "main", "max_attempts": 3, "require_human_review": False,
+                                "hcom_bin": "definitely-not-on-path-xyz"})
+            mem = root / "docs" / "memory"
+            mem.mkdir(parents=True)
+            (mem / "context.md").write_text("# ctx\n\n## 待点头\n- 无\n", encoding="utf-8")
+            (mem / "handoff.md").write_text("# h\n\n## 运行态\n- 无\n", encoding="utf-8")
+            with patch.object(foreman, "quality_tools_status", return_value=[]):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    foreman.main(["doctor", "--repo", str(root), "--json"])
+            entry = [c for c in json.loads(out.getvalue())["checks"]
+                     if c["name"] == "memory-budget"][0]
+            self.assertTrue(entry["ok"])
+            self.assertIn("剩余", entry["detail"])
+
     def test_doctor_reports_missing_hcom(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
