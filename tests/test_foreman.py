@@ -1872,6 +1872,24 @@ class TestDoctor(unittest.TestCase):
                                 "hcom_bin": "definitely-not-on-path-xyz"})
             self.assertEqual(foreman.main(["doctor", "--repo", str(root), "--json"]), 1)
 
+    def test_doctor_base_matches_unborn_branch(self) -> None:
+        """空 HEAD 仓库里分支还没出生：base 与当前分支同名即视为就绪，不逼用户先造一个提交。"""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            run_git(root, "init", "-q", "-b", "trunk")
+            foreman.write_json(root / ".vibe" / "config.json",
+                               {"foreman_name": "foreman", "tag": "foreman",
+                                "default_agent": "codex", "base": "trunk",
+                                "max_attempts": 3, "require_human_review": False,
+                                "hcom_bin": "definitely-not-on-path-xyz"})
+            with patch.object(foreman, "quality_tools_status", return_value=[]):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    foreman.main(["doctor", "--repo", str(root), "--json"])
+            entry = [c for c in json.loads(out.getvalue())["checks"]
+                     if c["name"] == "base-branch"][0]
+        self.assertTrue(entry["ok"], entry)
+
 
 if __name__ == "__main__":
     unittest.main()

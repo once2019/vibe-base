@@ -392,9 +392,11 @@ class Repo:
 
     def current_branch(self) -> str:
         proc = self.git_try("rev-parse", "--abbrev-ref", "HEAD")
-        if proc.returncode != 0:
-            return ""  # 空 HEAD（无首次提交，分支未出生）
-        return proc.stdout.strip()
+        if proc.returncode == 0:
+            return proc.stdout.strip()
+        # 空 HEAD（无首次提交，分支未出生）：rev-parse 拿不到名字，但仍由 symbolic-ref 定名
+        ref = self.git_try("symbolic-ref", "--short", "HEAD")
+        return ref.stdout.strip() if ref.returncode == 0 else ""
 
     def is_clean(self) -> bool:
         return self.git_try("status", "--porcelain").stdout.strip() == ""
@@ -1770,7 +1772,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     cfg = repo.load_or_default_config()
     if is_repo:
         branch = repo.current_branch()
-        base_ok = repo.git_try("rev-parse", "--verify", cfg["base"]).returncode == 0
+        # 空 HEAD 仓库里分支还没出生，rev-parse 必然失败：与当前分支同名即视为就绪
+        base_ok = (repo.git_try("rev-parse", "--verify", cfg["base"]).returncode == 0
+                   or cfg["base"] == branch)
         check("base-branch", base_ok, f"base 分支 {cfg['base']} 不存在" if not base_ok else f"base={cfg['base']}",
               f"init --base <分支> 修正（当前分支 {branch}）" if not base_ok else "")
         clean = repo.is_clean()

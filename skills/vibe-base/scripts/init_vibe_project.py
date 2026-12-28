@@ -56,9 +56,14 @@ def bootstrap_state(target: Path) -> tuple[bool, str]:
 CACHE_PARTS = {"__pycache__", ".ruff_cache", ".mypy_cache", ".pytest_cache", ".git"}
 
 
+def rel_parts(path: Path):
+    """只看 assets 内的相对层级：安装路径本身可能含点目录（如 ~/.config），不算缓存。"""
+    return path.relative_to(ASSETS_DIR).parts
+
+
 def is_scaffold_file(path: Path) -> bool:
     return (path.is_file() and path.suffix != ".pyc"
-            and not any(part in CACHE_PARTS or part.startswith(".") for part in path.parts))
+            and not any(part in CACHE_PARTS or part.startswith(".") for part in rel_parts(path)))
 
 
 def collect_asset_files():
@@ -69,7 +74,7 @@ def skipped_asset_files() -> list[Path]:
     """assets 里被过滤掉的文件（缓存之外的点文件）：不该静默消失。"""
     return sorted(p for p in ASSETS_DIR.rglob("*")
                   if p.is_file() and not is_scaffold_file(p)
-                  and not any(part in CACHE_PARTS or part == "__pycache__" for part in p.parts))
+                  and not any(part in CACHE_PARTS for part in rel_parts(p)))
 
 
 def copy_scaffold(target: Path, force: bool):

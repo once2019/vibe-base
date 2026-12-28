@@ -1,11 +1,13 @@
 """init_vibe_project.py 的脚手架测试：文件落盘、.vibe 骨架、非 git 目录、幂等复跑。"""
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parent.parent / "skills" / "vibe-base" / "scripts" / "init_vibe_project.py"
 
@@ -35,10 +37,22 @@ class TestScaffoldFileFilter(unittest.TestCase):
             for f in keep + drop:
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text("x\n", encoding="utf-8")
-            for f in keep:
-                self.assertTrue(scaffold.is_scaffold_file(f), f)
-            for f in drop:
-                self.assertFalse(scaffold.is_scaffold_file(f), f)
+            with patch.object(scaffold, "ASSETS_DIR", root):
+                for f in keep:
+                    self.assertTrue(scaffold.is_scaffold_file(f), f)
+                for f in drop:
+                    self.assertFalse(scaffold.is_scaffold_file(f), f)
+
+    def test_dot_dir_above_assets_does_not_hide_everything(self) -> None:
+        """安装路径含点目录（~/.config/...）时不能把 assets 里的文件全当隐藏文件过滤。"""
+        with tempfile.TemporaryDirectory() as td:
+            skill = Path(td) / ".config" / "vibe-base"
+            shutil.copytree(SCRIPT.parent.parent, skill)
+            target = Path(td) / "t"
+            proc = subprocess.run([sys.executable, str(skill / "scripts" / "init_vibe_project.py"),
+                                   str(target)], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertTrue((target / "AGENTS.md").exists(), proc.stdout)
 
     def test_skipped_asset_files_reports_dotfiles(self) -> None:
         """点文件被过滤时必须能被报告出来，否则将来放 .editorconfig 会静默失效。"""
@@ -85,6 +99,14 @@ class TestInitScaffold(unittest.TestCase):
         status = subprocess.run(["git", "status", "--porcelain"], cwd=self.root,
                                 capture_output=True, text=True).stdout
         self.assertNotIn(".vibe", status)
+
+    def test_unborn_repo_writes_actual_branch_as_base(self) -> None:
+        """无首个提交时 rev-parse 拿不到分支名，base 不能退化成不存在的 main。"""
+        git(self.root, "init", "-q", "-b", "trunk")
+        proc = run_script(self.root)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        cfg = json.loads((self.root / ".vibe" / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["base"], "trunk")
 
     def test_non_git_dir_skips_state_with_hint(self) -> None:
         proc = run_script(self.root)
